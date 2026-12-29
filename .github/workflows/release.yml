@@ -1,0 +1,19 @@
+# A tag like v0.5.3 carries BET-VR.zip and notes.md; this turns them into a release, from which the mod updates itself.
+name: release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - run: |
+          git clone --quiet --depth 1 --branch "$TAG" "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" tag && cd tag
+          test "$(unzip -p BET-VR.zip BET-VR/files/version.txt)" = "${TAG#v}"
+          gh release create "$TAG" BET-VR.zip --verify-tag --title "BET VR ${TAG#v}" --notes-file notes.md
